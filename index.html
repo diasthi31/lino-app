@@ -259,20 +259,7 @@
                             </div>
                         </div>
 
-                        <div class="overflow-x-auto border border-neutral-200 rounded-lg custom-scrollbar">
-                            <table class="min-w-full divide-y divide-neutral-200 text-left text-xs">
-                                <thead class="bg-creme-lino text-neutral-900 font-bold">
-                                    <tr>
-                                        <th class="px-3 py-2 whitespace-nowrap">Sabor</th>
-                                        <th class="px-3 py-2 whitespace-nowrap">Custo Unitário</th>
-                                        <th class="px-3 py-2 whitespace-nowrap">Preço de Venda</th>
-                                        <th class="px-3 py-2 text-center whitespace-nowrap">Lucro Unitário</th>
-                                        <th class="px-3 py-2 text-center bg-cinza-claro-lino font-black text-bordo-lino whitespace-nowrap">Qtd. (Meta)</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-neutral-200 font-medium bg-white" id="tabela-simulacao-corpo">
-                                </tbody>
-                            </table>
+                        <div id="tabela-simulacao-corpo" class="grid grid-cols-1 md:grid-cols-2 gap-3">
                         </div>
                     </div>
                 </div>
@@ -996,32 +983,49 @@
                 let sab = sabores[key];
                 let precoAtual = precosSimulacao[key] !== undefined ? precosSimulacao[key] : PRECOS_SUGERIDOS_PADRAO[key];
 
-                let tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="px-3 py-2 font-bold text-neutral-900 whitespace-nowrap">${sab.nome}</td>
-                    <td class="px-3 py-2 text-neutral-600 whitespace-nowrap" id="sim-custo-${key}">R$ 0,00</td>
-                    <td class="px-3 py-2 whitespace-nowrap">
-                        <div class="relative w-24">
-                            <span class="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-[11px] font-bold text-neutral-400">R$</span>
-                            <input type="number" inputmode="decimal" step="0.50" min="0" id="sim-preco-${key}" value="${precoAtual.toFixed(2)}"
-                                oninput="atualizarPrecoSimulacao('${key}', this.value)"
-                                class="w-full bg-neutral-50 border border-neutral-300 rounded-md pl-7 pr-2 py-1.5 text-xs font-bold text-neutral-900 focus:ring-1 focus:ring-bordo-lino outline-none">
+                let card = document.createElement('div');
+                card.className = 'bg-neutral-50/70 border border-neutral-200 rounded-xl p-3.5 space-y-3';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <h4 class="text-xs font-extrabold text-neutral-900 leading-tight">${sab.nome}</h4>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[10px] font-semibold text-neutral-600 bg-white border border-neutral-200 px-2 py-0.5 rounded-full">
+                                Custo: <strong id="sim-custo-${key}">R$ 0,00</strong>
+                            </span>
+                            <span id="sim-lucro-badge-${key}" class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                Lucro: <strong id="sim-lucro-${key}">R$ 0,00</strong>
+                            </span>
                         </div>
-                    </td>
-                    <td class="px-3 py-2 text-center font-bold whitespace-nowrap" id="sim-lucro-${key}">R$ 0,00</td>
-                    <td class="px-3 py-2 text-center bg-cinza-claro-lino whitespace-nowrap">
-                        <div class="flex flex-col items-center gap-0.5">
-                            <div class="relative w-24">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="space-y-1">
+                            <label for="sim-preco-${key}" class="block text-[11px] font-bold text-neutral-600">Preço de Venda</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-xs font-bold text-neutral-400">R$</span>
+                                <input type="number" inputmode="decimal" step="0.50" min="0" id="sim-preco-${key}" value="${precoAtual.toFixed(2)}"
+                                    oninput="atualizarPrecoSimulacao('${key}', this.value)"
+                                    class="w-full bg-white border border-neutral-300 rounded-lg pl-8 pr-2.5 py-2.5 text-sm font-bold text-neutral-900 focus:ring-1 focus:ring-bordo-lino outline-none">
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="sim-qtd-${key}" class="block text-[11px] font-bold text-bordo-lino">Qtd. para Meta</label>
+                            <div class="relative">
                                 <input type="number" inputmode="numeric" step="1" min="0" id="sim-qtd-${key}"
                                     oninput="atualizarQtdSimulacao('${key}', this.value)"
-                                    class="w-full bg-white border border-neutral-300 rounded-md pl-2 pr-7 py-1.5 text-xs font-black text-bordo-lino text-center focus:ring-1 focus:ring-bordo-lino outline-none">
-                                <span class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-[10px] font-bold text-neutral-400">un</span>
+                                    class="w-full bg-creme-lino/60 border border-bordo-lino/40 rounded-lg pl-3 pr-9 py-2.5 text-sm font-black text-bordo-lino focus:ring-1 focus:ring-bordo-lino outline-none">
+                                <span class="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none text-xs font-bold text-bordo-lino/70">un</span>
                             </div>
-                            <span id="sim-status-${key}" class="text-[10px] font-semibold text-neutral-500"></span>
                         </div>
-                    </td>
+                    </div>
+
+                    <div class="pt-1 border-t border-neutral-200/70 flex items-center justify-between text-[11px]">
+                        <span class="text-neutral-500 font-medium">Faturamento estimado</span>
+                        <span id="sim-status-${key}" class="font-bold text-neutral-800">R$ 0,00</span>
+                    </div>
                 `;
-                corpo.appendChild(tr);
+                corpo.appendChild(card);
             }
         }
 
@@ -1076,16 +1080,17 @@
 
                 const custoEl = document.getElementById(`sim-custo-${key}`);
                 const lucroEl = document.getElementById(`sim-lucro-${key}`);
+                const lucroBadgeEl = document.getElementById(`sim-lucro-badge-${key}`);
                 const qtdInput = document.getElementById(`sim-qtd-${key}`);
                 const statusEl = document.getElementById(`sim-status-${key}`);
 
                 if (custoEl) custoEl.textContent = `R$ ${formatMoeda(custoUnitario)}`;
+                if (lucroEl) lucroEl.textContent = `R$ ${formatMoeda(lucroPorUnidade)}`;
 
-                if (lucroEl) {
-                    lucroEl.textContent = `R$ ${formatMoeda(lucroPorUnidade)}`;
-                    lucroEl.className = lucroPorUnidade > 0
-                        ? 'px-3 py-2 text-center text-emerald-700 font-bold whitespace-nowrap'
-                        : 'px-3 py-2 text-center text-rose-600 font-bold whitespace-nowrap';
+                if (lucroBadgeEl) {
+                    lucroBadgeEl.className = lucroPorUnidade > 0
+                        ? 'text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full'
+                        : 'text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200 px-2 py-0.5 rounded-full';
                 }
 
                 if (lucroPorUnidade > 0) {
@@ -1096,8 +1101,8 @@
                     }
                     let qtdExibida = qtdInput ? (parseInt(qtdInput.value, 10) || 0) : unidadesNecessarias;
                     if (statusEl) {
-                        statusEl.textContent = `Fat: R$ ${formatMoeda(qtdExibida * precoVenda)}`;
-                        statusEl.className = 'text-[10px] font-semibold text-neutral-500';
+                        statusEl.textContent = `R$ ${formatMoeda(qtdExibida * precoVenda)}`;
+                        statusEl.className = 'font-bold text-neutral-800';
                     }
                 } else {
                     if (qtdInput && key !== ignorarQtdKey) {
@@ -1105,8 +1110,8 @@
                         qtdInput.placeholder = '—';
                     }
                     if (statusEl) {
-                        statusEl.textContent = 'Preço ≤ custo';
-                        statusEl.className = 'text-[10px] font-bold text-rose-600';
+                        statusEl.textContent = 'Preço ≤ custo (sem lucro)';
+                        statusEl.className = 'font-bold text-rose-600';
                     }
                 }
             }
