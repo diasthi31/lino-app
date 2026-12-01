@@ -64,19 +64,10 @@
             background-color: #d1d5db;
             border-radius: 4px;
         }
-        /* No mobile, garante que a navegação de abas seja sticky logo abaixo do header */
+        /* No mobile, mantém fluxo normal para nunca sobrepor/cortar o início dos cards */
         @media (max-width: 1023px) {
             .mobile-sticky-tabs {
-                position: sticky;
-                top: 60px; /* Altura aproximada do header */
-                z-index: 40;
-                background-color: #fcf9f5;
-                padding-top: 4px;
-                padding-bottom: 4px;
-                margin-left: -16px;
-                margin-right: -16px;
-                padding-left: 16px;
-                padding-right: 16px;
+                position: static;
             }
         }
     </style>
