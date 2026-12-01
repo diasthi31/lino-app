@@ -234,10 +234,16 @@
                 <!-- ABA 3: SIMULADOR DE METAS -->
                 <div id="tab-simulador" class="tab-content hidden">
                     <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-cinza-claro-lino space-y-4">
-                        <div class="border-b border-neutral-100 pb-2">
-                            <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-1.5">
-                                <i class="fa-solid fa-bullseye text-bordo-lino"></i> Simulador de Lucro Requerido
-                            </h3>
+                        <div class="border-b border-neutral-100 pb-2 flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-bold text-neutral-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bullseye text-bordo-lino"></i> Simulador de Lucro Requerido
+                                </h3>
+                                <p class="text-[11px] text-neutral-500 mt-0.5">Altere a meta de lucro, o preço de venda ou a quantidade para simular cenários.</p>
+                            </div>
+                            <button type="button" onclick="resetarPrecosSimulacao()" class="text-[11px] font-bold text-bordo-lino hover:underline whitespace-nowrap flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> Restaurar preços
+                            </button>
                         </div>
 
                         <div class="max-w-xs space-y-1">
@@ -248,7 +254,7 @@
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs font-bold text-neutral-500">
                                     R$
                                 </div>
-                                <input type="number" inputmode="decimal" id="input-meta-lucro" value="100.00" min="1" step="5" oninput="calcularSimulacao()"
+                                <input type="number" inputmode="decimal" id="input-meta-lucro" value="100.00" min="0" step="5" oninput="calcularSimulacao()"
                                     class="w-full bg-neutral-50 border border-neutral-300 rounded-lg pl-8 pr-3 py-3 sm:py-2 text-sm text-neutral-900 font-black focus:ring-1 focus:ring-bordo-lino outline-none">
                             </div>
                         </div>
@@ -259,9 +265,9 @@
                                     <tr>
                                         <th class="px-3 py-2 whitespace-nowrap">Sabor</th>
                                         <th class="px-3 py-2 whitespace-nowrap">Custo Unitário</th>
-                                        <th class="px-3 py-2 whitespace-nowrap">Preço Sugerido</th>
+                                        <th class="px-3 py-2 whitespace-nowrap">Preço de Venda</th>
                                         <th class="px-3 py-2 text-center whitespace-nowrap">Lucro Unitário</th>
-                                        <th class="px-3 py-2 text-center bg-cinza-claro-lino font-black text-bordo-lino whitespace-nowrap">Meta</th>
+                                        <th class="px-3 py-2 text-center bg-cinza-claro-lino font-black text-bordo-lino whitespace-nowrap">Qtd. (Meta)</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-neutral-200 font-medium bg-white" id="tabela-simulacao-corpo">
@@ -577,6 +583,7 @@
 
         const RECEITA_PADRAO = { ovo: 3.0, acucar: 150.0, manteiga: 128.0, nescau: 300.0, farinha: 200.0 };
         const PRECOS_SUGERIDOS_PADRAO = { tradicional: 6.00, nutella: 9.00, ninho: 9.00, doce: 9.00 };
+        let precosSimulacao = { ...PRECOS_SUGERIDOS_PADRAO };
 
         let estoque = JSON.parse(JSON.stringify(ESTOQUE_PADRAO));
         let receitaBase = JSON.parse(JSON.stringify(RECEITA_PADRAO));
@@ -971,39 +978,137 @@
             return 0; 
         }
 
-        function calcularSimulacao() {
-            atualizarCalculos();
-            let meta = parseFloat(document.getElementById('input-meta-lucro').value) || 0;
+        function obterCustoUnitarioSimulacao(key) {
+            let custoRecheio = obterCustoRecheio(key);
+            let custoUnitario = custoMassaPorPedaco + custoCalculado.embUnidade + custoRecheio;
+            if (custoUnitario === custoCalculado.embUnidade + custoRecheio) {
+                let custoMassaHipotetico = custoBaseFornada / 24.00;
+                custoUnitario += custoMassaHipotetico;
+            }
+            return custoUnitario;
+        }
+
+        function renderizarTabelaSimulacao() {
             const corpo = document.getElementById('tabela-simulacao-corpo');
             corpo.innerHTML = '';
 
             for (let key in sabores) {
                 let sab = sabores[key];
-                let custoRecheio = obterCustoRecheio(key);
-                let custoUnitario = custoMassaPorPedaco + custoCalculado.embUnidade + custoRecheio;
-                
-                if (custoUnitario === custoCalculado.embUnidade + custoRecheio) {
-                    let custoMassaHipotetico = custoBaseFornada / 24.00;
-                    custoUnitario += custoMassaHipotetico;
-                }
-
-                let precoVenda = PRECOS_SUGERIDOS_PADRAO[key];
-                let lucroPorUnidade = precoVenda - custoUnitario;
-                
-                let unidadesNecessarias = 0;
-                if (lucroPorUnidade > 0) {
-                    unidadesNecessarias = Math.ceil(meta / lucroPorUnidade);
-                }
+                let precoAtual = precosSimulacao[key] !== undefined ? precosSimulacao[key] : PRECOS_SUGERIDOS_PADRAO[key];
 
                 let tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="px-3 py-2 font-bold text-neutral-900">${sab.nome}</td>
-                    <td class="px-3 py-2 text-neutral-600">R$ ${formatMoeda(custoUnitario)}</td>
-                    <td class="px-3 py-2 text-neutral-700">R$ ${formatMoeda(precoVenda)}</td>
-                    <td class="px-3 py-2 text-center text-emerald-700 font-bold">R$ ${formatMoeda(lucroPorUnidade)}</td>
-                    <td class="px-3 py-2 text-center bg-cinza-claro-lino font-black text-bordo-lino text-xs">${unidadesNecessarias <= 0 ? '0 un' : unidadesNecessarias + ' un'}</td>
+                    <td class="px-3 py-2 font-bold text-neutral-900 whitespace-nowrap">${sab.nome}</td>
+                    <td class="px-3 py-2 text-neutral-600 whitespace-nowrap" id="sim-custo-${key}">R$ 0,00</td>
+                    <td class="px-3 py-2 whitespace-nowrap">
+                        <div class="relative w-24">
+                            <span class="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-[11px] font-bold text-neutral-400">R$</span>
+                            <input type="number" inputmode="decimal" step="0.50" min="0" id="sim-preco-${key}" value="${precoAtual.toFixed(2)}"
+                                oninput="atualizarPrecoSimulacao('${key}', this.value)"
+                                class="w-full bg-neutral-50 border border-neutral-300 rounded-md pl-7 pr-2 py-1.5 text-xs font-bold text-neutral-900 focus:ring-1 focus:ring-bordo-lino outline-none">
+                        </div>
+                    </td>
+                    <td class="px-3 py-2 text-center font-bold whitespace-nowrap" id="sim-lucro-${key}">R$ 0,00</td>
+                    <td class="px-3 py-2 text-center bg-cinza-claro-lino whitespace-nowrap">
+                        <div class="flex flex-col items-center gap-0.5">
+                            <div class="relative w-24">
+                                <input type="number" inputmode="numeric" step="1" min="0" id="sim-qtd-${key}"
+                                    oninput="atualizarQtdSimulacao('${key}', this.value)"
+                                    class="w-full bg-white border border-neutral-300 rounded-md pl-2 pr-7 py-1.5 text-xs font-black text-bordo-lino text-center focus:ring-1 focus:ring-bordo-lino outline-none">
+                                <span class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-[10px] font-bold text-neutral-400">un</span>
+                            </div>
+                            <span id="sim-status-${key}" class="text-[10px] font-semibold text-neutral-500"></span>
+                        </div>
+                    </td>
                 `;
                 corpo.appendChild(tr);
+            }
+        }
+
+        function atualizarPrecoSimulacao(key, valor) {
+            let parsed = parseFloat(valor);
+            precosSimulacao[key] = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+            calcularSimulacao();
+        }
+
+        function atualizarQtdSimulacao(key, valor) {
+            atualizarCalculos();
+            let qtd = Math.max(0, parseInt(valor, 10) || 0);
+            let custoUnitario = obterCustoUnitarioSimulacao(key);
+            let precoVenda = precosSimulacao[key] !== undefined ? precosSimulacao[key] : PRECOS_SUGERIDOS_PADRAO[key];
+            let lucroPorUnidade = precoVenda - custoUnitario;
+
+            if (lucroPorUnidade > 0) {
+                let novaMeta = qtd * lucroPorUnidade;
+                document.getElementById('input-meta-lucro').value = novaMeta.toFixed(2);
+                calcularSimulacao(key);
+            } else {
+                const statusEl = document.getElementById(`sim-status-${key}`);
+                if (statusEl) {
+                    statusEl.textContent = 'Preço ≤ custo';
+                    statusEl.className = 'text-[10px] font-bold text-rose-600';
+                }
+            }
+        }
+
+        function resetarPrecosSimulacao() {
+            precosSimulacao = { ...PRECOS_SUGERIDOS_PADRAO };
+            for (let key in sabores) {
+                const precoInput = document.getElementById(`sim-preco-${key}`);
+                if (precoInput) precoInput.value = precosSimulacao[key].toFixed(2);
+            }
+            calcularSimulacao();
+        }
+
+        function calcularSimulacao(ignorarQtdKey = null) {
+            atualizarCalculos();
+            const corpo = document.getElementById('tabela-simulacao-corpo');
+            if (!corpo.children.length) {
+                renderizarTabelaSimulacao();
+            }
+
+            let meta = parseFloat(document.getElementById('input-meta-lucro').value) || 0;
+
+            for (let key in sabores) {
+                let custoUnitario = obterCustoUnitarioSimulacao(key);
+                let precoVenda = precosSimulacao[key] !== undefined ? precosSimulacao[key] : PRECOS_SUGERIDOS_PADRAO[key];
+                let lucroPorUnidade = precoVenda - custoUnitario;
+
+                const custoEl = document.getElementById(`sim-custo-${key}`);
+                const lucroEl = document.getElementById(`sim-lucro-${key}`);
+                const qtdInput = document.getElementById(`sim-qtd-${key}`);
+                const statusEl = document.getElementById(`sim-status-${key}`);
+
+                if (custoEl) custoEl.textContent = `R$ ${formatMoeda(custoUnitario)}`;
+
+                if (lucroEl) {
+                    lucroEl.textContent = `R$ ${formatMoeda(lucroPorUnidade)}`;
+                    lucroEl.className = lucroPorUnidade > 0
+                        ? 'px-3 py-2 text-center text-emerald-700 font-bold whitespace-nowrap'
+                        : 'px-3 py-2 text-center text-rose-600 font-bold whitespace-nowrap';
+                }
+
+                if (lucroPorUnidade > 0) {
+                    let unidadesNecessarias = meta > 0 ? Math.ceil(meta / lucroPorUnidade) : 0;
+                    if (qtdInput && key !== ignorarQtdKey) {
+                        qtdInput.value = unidadesNecessarias;
+                        qtdInput.placeholder = '0';
+                    }
+                    let qtdExibida = qtdInput ? (parseInt(qtdInput.value, 10) || 0) : unidadesNecessarias;
+                    if (statusEl) {
+                        statusEl.textContent = `Fat: R$ ${formatMoeda(qtdExibida * precoVenda)}`;
+                        statusEl.className = 'text-[10px] font-semibold text-neutral-500';
+                    }
+                } else {
+                    if (qtdInput && key !== ignorarQtdKey) {
+                        qtdInput.value = '';
+                        qtdInput.placeholder = '—';
+                    }
+                    if (statusEl) {
+                        statusEl.textContent = 'Preço ≤ custo';
+                        statusEl.className = 'text-[10px] font-bold text-rose-600';
+                    }
+                }
             }
         }
 
