@@ -104,22 +104,27 @@
             
             <!-- NAVEGAÇÃO POR ABAS -->
             <div class="mobile-sticky-tabs flex-none">
-                <div class="bg-white rounded-xl shadow-sm border border-cinza-claro-lino overflow-x-auto flex px-1.5 py-1 custom-scrollbar">
-                    <nav class="flex w-full min-w-[500px]">
-                        <button id="btn-tab-prod" onclick="switchTab('prod')" class="flex-1 py-2 text-center text-xs font-bold transition duration-200 text-neutral-500 hover:text-bordo-lino flex items-center justify-center gap-1.5 tab-active">
-                            <i class="fa-solid fa-blender text-sm"></i> Produção
+                <div class="bg-white rounded-xl shadow-sm border border-cinza-claro-lino px-1 py-1">
+                    <nav class="grid grid-cols-5 w-full">
+                        <button id="btn-tab-prod" onclick="switchTab('prod')" class="py-1.5 lg:py-2 px-0.5 text-center text-[10px] lg:text-xs font-bold transition duration-200 text-neutral-500 hover:text-bordo-lino flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5 tab-active">
+                            <i class="fa-solid fa-blender text-sm"></i>
+                            <span class="truncate max-w-full">Produção</span>
                         </button>
-                        <button id="btn-tab-vendas" onclick="switchTab('vendas')" class="flex-1 py-2 text-center text-xs font-bold transition duration-200 text-neutral-500 hover:text-bordo-lino flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-cash-register text-sm"></i> Vendas
+                        <button id="btn-tab-vendas" onclick="switchTab('vendas')" class="py-1.5 lg:py-2 px-0.5 text-center text-[10px] lg:text-xs font-bold transition duration-200 text-neutral-500 hover:text-bordo-lino flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5">
+                            <i class="fa-solid fa-cash-register text-sm"></i>
+                            <span class="truncate max-w-full">Vendas</span>
                         </button>
-                        <button id="btn-tab-simulador" onclick="switchTab('simulador')" class="flex-1 py-2 text-center text-xs font-bold transition duration-200 text-neutral-500 hover:text-bordo-lino flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-chart-line text-sm"></i> Simulador
+                        <button id="btn-tab-simulador" onclick="switchTab('simulador')" class="py-1.5 lg:py-2 px-0.5 text-center text-[10px] lg:text-xs font-bold transition duration-200 text-neutral-500 hover:text-bordo-lino flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5">
+                            <i class="fa-solid fa-chart-line text-sm"></i>
+                            <span class="truncate max-w-full">Simulador</span>
                         </button>
-                        <button id="btn-tab-relatorio" onclick="switchTab('relatorio')" class="flex-1 py-2 text-center text-xs font-bold transition duration-200 text-neutral-500 hover:text-bordo-lino flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-file-invoice-dollar text-sm"></i> Relatório
+                        <button id="btn-tab-relatorio" onclick="switchTab('relatorio')" class="py-1.5 lg:py-2 px-0.5 text-center text-[10px] lg:text-xs font-bold transition duration-200 text-neutral-500 hover:text-bordo-lino flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5">
+                            <i class="fa-solid fa-file-invoice-dollar text-sm"></i>
+                            <span class="truncate max-w-full">Relatório</span>
                         </button>
-                        <button id="btn-tab-settings" onclick="switchTab('settings')" class="flex-1 py-2 text-center text-xs font-bold transition duration-200 text-neutral-500 hover:text-bordo-lino flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-sliders text-sm"></i> Ingredientes
+                        <button id="btn-tab-settings" onclick="switchTab('settings')" class="py-1.5 lg:py-2 px-0.5 text-center text-[10px] lg:text-xs font-bold transition duration-200 text-neutral-500 hover:text-bordo-lino flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5">
+                            <i class="fa-solid fa-sliders text-sm"></i>
+                            <span class="truncate max-w-full">Insumos</span>
                         </button>
                     </nav>
                 </div>
@@ -363,7 +368,7 @@
                         </div>
 
                         <!-- CARDS DE MÉTRICAS GERAIS -->
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
                             <div class="p-2.5 bg-neutral-50 rounded-lg border border-neutral-200">
                                 <span class="text-[10px] text-neutral-400 font-bold block uppercase">Total Produzido</span>
                                 <span class="text-base sm:text-lg font-black text-neutral-900 mt-0.5 block" id="rep-total-produzido">0 un</span>
@@ -372,11 +377,15 @@
                                 <span class="text-[10px] text-neutral-400 font-bold block uppercase">Total Vendido</span>
                                 <span class="text-base sm:text-lg font-black text-neutral-900 mt-0.5 block" id="rep-total-vendido">0 un</span>
                             </div>
+                            <div class="p-2.5 bg-amber-50 rounded-lg border border-amber-200">
+                                <span class="text-[10px] text-amber-700 font-bold block uppercase">Custo Total</span>
+                                <span class="text-base sm:text-lg font-black text-amber-900 mt-0.5 block" id="rep-custo-total">R$ 0,00</span>
+                            </div>
                             <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200">
-                                <span class="text-[10px] text-emerald-600 font-bold block uppercase">Faturamento Total</span>
+                                <span class="text-[10px] text-emerald-600 font-bold block uppercase">Faturamento</span>
                                 <span class="text-base sm:text-lg font-black text-emerald-800 mt-0.5 block" id="rep-faturamento">R$ 0,00</span>
                             </div>
-                            <div class="p-2.5 bg-blue-50 rounded-lg border border-blue-200">
+                            <div class="col-span-2 lg:col-span-1 p-2.5 bg-blue-50 rounded-lg border border-blue-200">
                                 <span class="text-[10px] text-blue-600 font-bold block uppercase">Lucro Real</span>
                                 <span class="text-base sm:text-lg font-black text-blue-800 mt-0.5 block" id="rep-lucro">R$ 0,00</span>
                             </div>
@@ -393,9 +402,15 @@
 
                         <!-- DETALHAMENTO DE PRODUTIVIDADE E SABORES -->
                         <div class="space-y-2">
-                            <h4 class="font-bold text-neutral-900 border-l-4 border-bordo-lino pl-1.5 text-xs uppercase tracking-wider">Tabela de Controle Detalhada</h4>
+                            <h4 class="font-bold text-neutral-900 border-l-4 border-bordo-lino pl-1.5 text-xs uppercase tracking-wider">Controle Detalhado por Sabor</h4>
+
+                            <!-- MOBILE: CARDS SEM SCROLL LATERAL -->
+                            <div id="cards-relatorio-corpo" class="md:hidden space-y-2.5">
+                                <!-- Injetado dinamicamente -->
+                            </div>
                             
-                            <div class="overflow-x-auto border border-neutral-200 rounded-lg custom-scrollbar">
+                            <!-- DESKTOP: TABELA COMPLETA -->
+                            <div class="hidden md:block overflow-x-auto border border-neutral-200 rounded-lg custom-scrollbar">
                                 <table class="min-w-full divide-y divide-neutral-200 text-xs">
                                     <thead class="bg-neutral-50 font-bold text-neutral-700 text-left">
                                         <tr>
@@ -967,12 +982,9 @@
             if (tabId === 'relatorio') gerarRelatorio();
             if (tabId === 'settings') renderizarAbaSettings(); 
             
-            // No mobile, se ele mudar de aba, sobe a tela pro inicio das abas suavemente
-            if(window.innerWidth < 1024) {
-                 const tabsBar = document.querySelector('.mobile-sticky-tabs');
-                 if(tabsBar) {
-                     window.scrollTo({ top: tabsBar.offsetTop - 10, behavior: 'smooth' });
-                 }
+            // No mobile, sobe suavemente para o topo sem esconder o início do card atrás do menu sticky
+            if (window.innerWidth < 1024) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
 
@@ -1555,7 +1567,9 @@
         function gerarRelatorio() {
             atualizarCalculos();
             const corpoRelatorio = document.getElementById('tabela-relatorio-corpo');
+            const cardsRelatorio = document.getElementById('cards-relatorio-corpo');
             corpoRelatorio.innerHTML = '';
+            if (cardsRelatorio) cardsRelatorio.innerHTML = '';
 
             let receitaGeral = 0;
             let custoGeralProduzido = 0;
@@ -1615,6 +1629,42 @@
                     <td class="px-3 py-2 text-right font-black text-neutral-900 whitespace-nowrap">R$ ${formatMoeda(lucroSabor)}</td>
                 `;
                 corpoRelatorio.appendChild(tr);
+
+                if (cardsRelatorio) {
+                    let card = document.createElement('div');
+                    card.className = 'p-3 rounded-lg border border-neutral-200 bg-neutral-50/70 space-y-2 text-xs';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 border-b border-neutral-200/70 pb-1.5">
+                            <span class="font-bold text-neutral-900">${badgeProduto}${sab.nome}</span>
+                            <span class="font-black text-bordo-lino">Lucro: R$ ${formatMoeda(lucroSabor)}</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-white rounded p-1.5 border border-neutral-200/70">
+                                <span class="text-[9px] text-neutral-400 font-bold uppercase block">Produzido</span>
+                                <span class="font-bold text-neutral-800">${sab.produzido} un</span>
+                            </div>
+                            <div class="bg-white rounded p-1.5 border border-neutral-200/70">
+                                <span class="text-[9px] text-neutral-400 font-bold uppercase block">Vendido</span>
+                                <span class="font-bold text-neutral-800">${unidadesVendidas} un</span>
+                            </div>
+                            <div class="bg-white rounded p-1.5 border border-neutral-200/70">
+                                <span class="text-[9px] text-neutral-400 font-bold uppercase block">Sobra</span>
+                                <span class="font-bold text-neutral-500">${sobraram} un</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[11px] pt-0.5">
+                            <div class="flex justify-between bg-white rounded px-2 py-1 border border-neutral-200/70">
+                                <span class="text-neutral-500">Custo Un.:</span>
+                                <span class="font-bold text-neutral-800">R$ ${formatMoeda(custoPorUnidade)}</span>
+                            </div>
+                            <div class="flex justify-between bg-emerald-50/70 rounded px-2 py-1 border border-emerald-200/70">
+                                <span class="text-emerald-700">Faturam.:</span>
+                                <span class="font-bold text-emerald-800">R$ ${formatMoeda(receitaDesteSabor)}</span>
+                            </div>
+                        </div>
+                    `;
+                    cardsRelatorio.appendChild(card);
+                }
             });
 
             let lucroRealTotal = receitaGeral - custoGeralVendido;
@@ -1622,6 +1672,8 @@
 
             document.getElementById('rep-total-produzido').innerText = `${totalProduzidosGeral} un`;
             document.getElementById('rep-total-vendido').innerText = `${totalVendidosGeral} un`;
+            const repCustoEl = document.getElementById('rep-custo-total');
+            if (repCustoEl) repCustoEl.innerText = `R$ ${formatMoeda(custoGeralProduzido)}`;
             document.getElementById('rep-faturamento').innerText = `R$ ${formatMoeda(receitaGeral)}`;
             document.getElementById('rep-lucro').innerText = `R$ ${formatMoeda(lucroRealTotal)}`;
             document.getElementById('rep-caixa-final').innerText = `R$ ${formatMoeda(caixaFinal)}`;
@@ -1646,6 +1698,13 @@
                         <td colspan="7" class="text-center py-4 text-neutral-400 italic">Nenhum dado lançado para consolidação.</td>
                     </tr>
                 `;
+                if (cardsRelatorio) {
+                    cardsRelatorio.innerHTML = `
+                        <div class="text-center py-4 text-xs text-neutral-400 italic border border-dashed border-neutral-200 rounded-lg">
+                            Nenhum dado lançado para consolidação.
+                        </div>
+                    `;
+                }
             }
         }
     </script>
